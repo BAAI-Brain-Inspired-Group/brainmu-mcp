@@ -1,0 +1,23 @@
+{
+  "contract": "tokenizer_training_sampling_v1",
+  "rate_policy": "native_rate_v1",
+  "training_rows": "random_subset_including_below_canvas_and_allowed_order",
+  "evaluation_rows": "all_qualified_as_recorded_auto_chunk",
+  "minimum_window_s": {
+    "human/eeg": 0.625,
+    "human/ieeg": 0.625,
+    "human/meg": 0.5,
+    "monkey/eeg": 0.625,
+    "monkey/ieeg": 0.625,
+    "monkey/spike": 2.0,
+    "monkey/calcium": 2.0,
+    "mouse/eeg": 0.625,
+    "mouse/spike": 2.0,
+    "mouse/calcium": 2.0
+  },
+  "fnirs_window_s": 30.0,
+  "behavior_window": "native_samples_canvas_limit",
+  "fmri_dynamic_frames": 2,
+  "fmri_static_min_segment_frames": 8,
+  "pseudo_time_window": "one_stimulus_response"
+}

@@ -1,0 +1,37 @@
+# Virtual environments & build artifacts
+.venv/
+.venv.old.*/
+.python/
+build/
+dist/
+*.egg-info/
+vendor/inference/*.egg-info/
+vendor/inference/build/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+
+# Model assets
+assets/
+
+# Workspace files
+/local/
+validation_runs/
+reports/
+workspace_default/
+.env
+.env.*
+*.npz
+!vendor/inference/brainmu_tokenizer_v2/_selftest_data/inputs.npz
+*.npy
+*.tar
+*.tar.gz
+*.whl
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ttc
+*.otf
+*.ttf

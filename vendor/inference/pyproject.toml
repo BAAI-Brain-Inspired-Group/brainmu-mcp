@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brainmu-tokenizer-v2"
+version = "1.2.1.dev2"
+description = "BrainToken inference and signal preprocessing"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "timm>=1.0", "safetensors>=0.4", "numpy>=1.26", "scipy>=1.11", "pyyaml>=6"]
+
+[tool.setuptools.packages.find]
+include = ["brainmu_tokenizer_v2*"]
+
+[tool.setuptools.package-data]
+"brainmu_tokenizer_v2" = ["_vendor/VENDOR.json", "_vendor/*.json", "_vendor/configs/*.json",
+                          "_vendor/data/registry/*.yaml", "_selftest_data/*.npz", "_selftest_data/*.json"]

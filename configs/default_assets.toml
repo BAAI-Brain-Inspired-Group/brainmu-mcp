@@ -1,0 +1,16 @@
+[runtime]
+# "auto" picks a visible GPU with >= min_free_vram_gb free memory, else falls back cleanly to "cpu".
+# Override anytime via env BRAINMU_DEVICE (e.g., "cuda:0" or "cpu").
+device = "auto"
+min_free_vram_gb = 12.0
+max_resident_routes = 4
+cpu_threads = 16
+
+[assets]
+# Relative paths resolve from the brainmu-mcp project root.
+# Override via env BRAINMU_WEIGHTS_DIR and BRAINMU_SIGLIP_DIR.
+# Uses an existing assets/weights directory, otherwise ~/.cache/braintoken/weights.
+# weights_dir = "/path/to/weights"
+siglip_gpu_dir = "assets/siglip/ViT-SO400M-16-SigLIP2-256"
+siglip_light_dir = "assets/siglip/ViT-L-16-SigLIP2-256"
+siglip_fallback_hf = "hf-hub:timm/ViT-B-16-SigLIP2-256"

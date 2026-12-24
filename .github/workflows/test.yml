@@ -1,0 +1,52 @@
+name: CPU tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  source-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify the committed source bundle
+        run: |
+          python scripts/package_release.py
+          sha256sum dist/*.tar.gz > "$RUNNER_TEMP/checksums"
+          python scripts/package_release.py
+          sha256sum -c "$RUNNER_TEMP/checksums"
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP"
+      - name: Install and test the packaged project on CPU
+        run: |
+          cd "$RUNNER_TEMP/brainmu-mcp"
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+          python -m pip install ".[test]"
+          python -m pip check
+          python -m ruff check src tests scripts examples
+          python -m pytest tests vendor/inference/tests -q
+          python examples/verify_mcp.py
+      - name: Check installed package metadata and notices
+        working-directory: ${{ runner.temp }}/brainmu-mcp
+        run: |
+          python -I - <<'PY'
+          from importlib.metadata import distribution
+          from pathlib import Path
+          import brainmu_mcp
+
+          dist = distribution("brainmu-mcp")
+          assert dist.version == brainmu_mcp.__version__
+          assert dist.metadata["Requires-Python"] == ">=3.12"
+          assert dist.metadata["License-Expression"] == "Apache-2.0"
+          for name in ("LICENSE", "NOTICE"):
+              assert dist.read_text(f"licenses/{name}") == Path(name).read_text()
+          PY

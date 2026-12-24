@@ -1,0 +1,97 @@
+# Registry of the training source: fields and values only. Comments and two fields that inference does not
+# read are left out; every other field and value is unchanged (the copying tool compares the parsed
+# documents; provenance in _vendor/VENDOR.json).
+contract: brainmu_modality_registry_v1
+species: mouse
+defaults: {decoder_head: refined, channel_order_train: random, channel_order_eval: as_recorded, auto_chunk_max_chunks: 1}
+entries:
+  eeg:
+    layout: grid_2d
+    canvas: [1, 5120]
+    patch: [1, 8]
+    encoder_stem_stride: [1, 2]
+    encoder_stage_strides:
+    - [1, 2]
+    - [1, 2]
+    resample: interp_antialias
+    normalize: center_scale
+    window_norm: {policy: window_norm_v1}
+    loss: mse
+    activation: identity
+    shortcut_downsample: max_pool
+    detail_refiner: false
+    in_channels: 1
+    accepts_groups: {eeg: V}
+    rate_candidates: [128, 256, 512, 768, 1024]
+    supported_rate_hz: [128, 1024]
+    allowed_augmentations: [rate, window]
+    max_tokens: 640
+    min_window_s: 0.064
+    position_capacity: [1, 1280]
+    rope_base: [50.0, 200.0]
+  calcium:
+    layout: grid_2d
+    canvas: [512, 60]
+    patch: [8, 1]
+    encoder_stem_stride: [2, 1]
+    encoder_stage_strides:
+    - [2, 1]
+    - [2, 1]
+    resample: interp_antialias
+    normalize: center_scale
+    window_norm: {policy: window_norm_v1}
+    loss: mse
+    activation: identity
+    shortcut_downsample: max_pool
+    detail_refiner: false
+    in_channels: 2
+    slots:
+    - name: dff
+      sensor_groups: [dff]
+      resample: interp_antialias
+      normalize: center_scale
+      loss: mse
+      activation: identity
+      loss_weight: 1.0
+    - name: event
+      sensor_groups: [event]
+      resample: count_conserve
+      normalize: scale_only
+      loss: poisson
+      activation: exp
+      loss_weight: 1.0
+      forbid_augmentations: [noise, scale]
+    accepts_groups: {dff: dff, event: au}
+    rate_candidates: [1, 3, 5, 10, 15, 20, 25, 30]
+    supported_rate_hz: [1, 30]
+    allowed_augmentations: [rate, window, channel_subset, channel_order, type_drop]
+    max_tokens: 3840
+    min_window_s: 0.133333
+    position_capacity: [128, 120]
+    rope_base: [50.0, 200.0]
+    auto_chunk_max_chunks: 2
+  spike:
+    layout: grid_2d
+    canvas: [1024, 120]
+    patch: [8, 4]
+    encoder_stem_stride: [2, 2]
+    encoder_stage_strides:
+    - [2, 2]
+    - [2, 1]
+    resample: count_conserve
+    normalize: scale_only
+    window_norm: {policy: window_norm_v1}
+    loss: poisson
+    activation: exp
+    shortcut_downsample: max_pool
+    detail_refiner: false
+    in_channels: 1
+    accepts_groups: {spike_count: count}
+    rate_candidates: [5, 10, 20, 30, 40, 50, 60]
+    supported_rate_hz: [5, 60]
+    allowed_augmentations: [rate, window, channel_subset, channel_order]
+    max_tokens: 3840
+    min_window_s: 0.066667
+    position_capacity: [256, 60]
+    rope_base: [50.0, 200.0]
+    auto_chunk_max_chunks: 2
