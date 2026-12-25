@@ -6,7 +6,7 @@
   Brainμ MCP 使用手册
 </h1>
 
-[首页](../README_CN.md) · [English guide](guide.md) · [脑电示例](../examples/README.md#representations) · [智能体使用指引](../skills/brainmu-neural-analysis/SKILL.md)
+[首页](../README_CN.md) · [English guide](guide.md) · [脑电示例](../examples/README_CN.md#representations) · [智能体使用指引](#skill)
 
 | 任务 | 章节 |
 |---|---|
@@ -54,7 +54,7 @@
 
 - **目录**　每个子目录保留原名 `config.json` 和 `model.safetensors`。旧版 `ema.safetensors`、`encoding_spec.json`、`COMPLETE.json` 仍可整套使用。两种格式请分目录存放。公开配置以 1221 版为准，MCP 会拒绝未经验证的新配置。
 - **路径**　启动 MCP 的进程需要读到环境变量。工具参数 `route_override` 直接指向一个模型目录。未指定时，MCP 按 `BRAINMU_WEIGHTS_DIR`、`BRAINTOKEN_WEIGHTS`、[配置文件](../configs/default_assets.toml)的顺序查找父目录。新安装默认使用 `~/.cache/braintoken/weights`。如果项目中已有 `assets/weights`，则优先沿用。桌面客户端可在 MCP 配置的 `env` 中填写绝对路径。
-- **检查**　让智能体调用 `server_status()` 查看实际解析的路径、格式和配置中声明的 SHA-256。首次加载会校验权重文件。调用 `server_status(run_selftest=true, selftest_routes=["human"])` 可核对模型、输入画布和参考 ID 的一致率。若显示 `present=false`，先查看 `path` 和 `error`。不同设备上的浮点舍入可能影响个别 ID。需要逐项对照时，用[脑电样例](../examples/README.md#representations)的 `--compare` 在同一台机器上复核。
+- **检查**　让智能体调用 `server_status()` 查看实际解析的路径、格式和配置中声明的 SHA-256。首次加载会校验权重文件。调用 `server_status(run_selftest=true, selftest_routes=["human"])` 可核对模型、输入画布和参考 ID 的一致率。若显示 `present=false`，先查看 `path` 和 `error`。不同设备上的浮点舍入可能影响个别 ID。需要逐项对照时，用[脑电样例](../examples/README_CN.md#representations)的 `--compare` 在同一台机器上复核。
 - **设备**　`BRAINMU_DEVICE` 默认 `auto`，可指定 `cpu` 或 `cuda:0`。多路轮换时可设 `BRAINMU_MAX_RESIDENT_ROUTES=1` 限制常驻模型数。视觉编码的 `so400m` 与 `large` 分别读取 `BRAINMU_SIGLIP_DIR` 与 `BRAINMU_SIGLIP_LIGHT_DIR`。`auto` 优先使用本地模型，缺少时可下载配置中的备用模型。显式传入 `hf-hub:` 编号时使用指定仓库。
 
 <a id="clients"></a>
@@ -102,9 +102,11 @@ claude mcp add --scope user brainmu -- /path/to/brainmu-mcp/scripts/run_stdio.sh
 ```
 在交互界面输入 `/mcp` 检查连接。
 
+<a id="skill"></a>
+
 ### 更新使用指引
 
-内置指引通过资源 `brainmu://skill/brainmu-neural-analysis` 和提示 `brainmu_analysis_workflow` 提供。以下命令会更新检测到的客户端。只更新一个客户端时加 `--client codex` 或 `--client claude`。注册命令和安装脚本也支持此参数。
+[内置指引（英文原文）](../skills/brainmu-neural-analysis/SKILL.md)通过资源 `brainmu://skill/brainmu-neural-analysis` 和提示 `brainmu_analysis_workflow` 提供。以下命令会更新检测到的客户端。只更新一个客户端时加 `--client codex` 或 `--client claude`。注册命令和安装脚本也支持此参数。
 
 ```bash
 .venv/bin/brainmu-mcp --install-skill
@@ -251,7 +253,7 @@ claude mcp add --scope user --transport http brainmu http://127.0.0.1:8765/mcp
 | `codevec` | 64 | 量化后的码本向量 |
 | `decoder_features` | 1024 | 解码器末层连续表征 |
 
-编码时用 `representations=["encoder_features", "prequant", "decoder_features"]` 保存全部五种表征。提取时把所选名称作为 `representation` 传给 `select_neural_tokens`。各数组的同一行对应同一个词元。可按[脑电操作步骤](../examples/README.md#representations)核对五种表征的时间和位置。
+编码时用 `representations=["encoder_features", "prequant", "decoder_features"]` 保存全部五种表征。提取时把所选名称作为 `representation` 传给 `select_neural_tokens`。各数组的同一行对应同一个词元。可按[脑电操作步骤](../examples/README_CN.md#representations)核对五种表征的时间和位置。
 
 <a id="alignment"></a>
 

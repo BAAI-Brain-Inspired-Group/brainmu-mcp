@@ -1,5 +1,7 @@
 # Verify the MCP connection
 
+[中文示例](README_CN.md)
+
 Run from the repository root after [installation](../README.md#installation). See the [user guide](../docs/guide.md) or [中文手册](../docs/guide_CN.md) for input formats and client setup. The first check starts a local server, aligns a synthetic key log with a trial table and verifies the time boundaries. It needs no model weights.
 
 ```bash

@@ -16,7 +16,7 @@ FILES = {
     "docs/guide.md", "docs/guide_CN.md",
     "docs/images/logo-horizontal-dark.svg", "docs/images/logo-horizontal-light.svg",
     "docs/images/mark-dark.svg", "docs/images/mark-light.svg",
-    "examples/README.md", "examples/_client.py", "examples/verify_mcp.py",
+    "examples/README.md", "examples/README_CN.md", "examples/_client.py", "examples/verify_mcp.py",
     "scripts/package_release.py", "scripts/run_stdio.sh", "scripts/setup_env.sh",
     "vendor/inference/pyproject.toml", "vendor/inference/BUILD.json",
 }

@@ -8,7 +8,7 @@
 <p align="center">
   <a href="README.md">English</a> ·
   <a href="docs/guide_CN.md">使用手册</a> ·
-  <a href="examples/README.md">运行示例</a> ·
+  <a href="examples/README_CN.md">运行示例</a> ·
   <a href="docs/guide_CN.md#tools">工具一览</a> ·
   <a href="https://github.com/BAAI-Brain-Inspired-Group/braintoken">BrainToken</a>
 </p>
@@ -20,7 +20,7 @@
 
 > 从这段脑电中，取出运动提示后 500 毫秒内覆盖 C3 的词元。导出五种表征，保留试次编号和时间戳。
 
-在[脑电示例](examples/README.md#representations)中，这个请求会选出 10 个词元。每个词元覆盖包括 C3 在内的 8 个通道。五种表征的行序一致，方便逐行比较同一段信号在编码、量化和解码各阶段的变化。
+在[脑电示例](examples/README_CN.md#representations)中，这个请求会选出 10 个词元。每个词元覆盖包括 C3 在内的 8 个通道。五种表征的行序一致，方便逐行比较同一段信号在编码、量化和解码各阶段的变化。
 
 <a id="installation"></a>
 
@@ -35,7 +35,7 @@
 
 示例会启动本地服务，把模拟按键记录分配给三个试次。预期按键数为 `[1, 2, 0]`，另有一次按键落在窗外。用 CPU 就能验证，无需下载权重或配置客户端。
 
-接入 **Codex** 或 **Claude Code** 时，运行 `./scripts/setup_env.sh`。脚本会为检测到的客户端注册服务并安装[智能体使用指引](skills/brainmu-neural-analysis/SKILL.md)。重新连接后，让智能体调用 `server_status()` 核对服务版本、设备和权重。其他客户端请看[手动配置和 HTTP 接入](docs/guide_CN.md#clients)。
+接入 **Codex** 或 **Claude Code** 时，运行 `./scripts/setup_env.sh`。脚本会为检测到的客户端注册服务并安装[智能体使用指引](docs/guide_CN.md#skill)。重新连接后，让智能体调用 `server_status()` 核对服务版本、设备和权重。其他客户端请看[手动配置和 HTTP 接入](docs/guide_CN.md#clients)。
 
 <a id="tools"></a>
 

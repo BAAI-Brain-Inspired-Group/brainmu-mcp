@@ -47,7 +47,7 @@ For new recordings, call `server_status()` to check the destination, availabilit
 Keep `config.json` and `model.safetensors` together. Use a separate folder for a legacy set of `ema.safetensors`, `encoding_spec.json` and `COMPLETE.json`. The loader checks the configuration and weight digest. See the [offline instructions](https://github.com/BAAI-Brain-Inspired-Group/braintoken/blob/main/docs/usage.md#offline-use).
 
 - The server looks for the parent directory in `BRAINMU_WEIGHTS_DIR`, then `BRAINTOKEN_WEIGHTS`, then [the project configuration](../configs/default_assets.toml). New installations use `~/.cache/braintoken/weights`. An existing `assets/weights` directory takes precedence over this default. A tool's `route_override` points directly to one model directory.
-- Check `server_status()` for resolved paths and any missing files. Use `server_status(run_selftest=true, selftest_routes=["human"])` to compare with reference inputs and IDs. For a direct same-device comparison, run the [EEG example](../examples/README.md) with `--compare`.
+- Check `server_status()` for resolved paths and any missing files. Use `server_status(run_selftest=true, selftest_routes=["human"])` to compare with reference inputs and IDs. For a direct same-device comparison, run the [EEG example](../examples/README.md#representations) with `--compare`.
 - `BRAINMU_DEVICE` defaults to `auto`. Set it to `cpu` or `cuda:0` to choose a device. `BRAINMU_MAX_RESIDENT_ROUTES=1` limits loaded models. For vision, `so400m` and `large` require local weights in `BRAINMU_SIGLIP_DIR` and `BRAINMU_SIGLIP_LIGHT_DIR` respectively. With `auto` the server prefers local weights and can download the configured fallback. An explicit `hf-hub:` ID selects that repository.
 
 <a id="clients"></a>
