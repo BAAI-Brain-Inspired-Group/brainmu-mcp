@@ -13,7 +13,9 @@
   <a href="https://github.com/BAAI-Brain-Inspired-Group/braintoken">BrainToken</a>
 </p>
 
-**Brainμ MCP** is a Model Context Protocol server for working with neural recordings and tokens. Ask your agent to encode a recording with BrainToken or read an existing BrainRosetta archive. Select tokens by trial, time, sensor or brain region, then export the aligned arrays for your own analysis.
+**Brainμ MCP** is a Model Context Protocol (MCP) server for neuroscience research. It connects AI agents to the BrainToken model and the BrainRosetta data platform. Neuroscientists and AI developers can ask questions in plain language and work with an agent to analyze data and test hypotheses.
+
+Your agent can use BrainToken to turn neural recordings into discrete tokens and continuous representations, or reuse existing tokens from BrainRosetta. You can train models on these representations to explore how neural activity relates to stimuli and behavior. To study what information tokenization preserves for a given task, you can run the same neuroscience analysis on the original and reconstructed signals and compare the results.
 
 > From this EEG recording, extract the tokens covering C3 in the first 500 ms after the motor cue. Save all five representations with the trial ID and timestamps.
 

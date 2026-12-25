@@ -13,7 +13,9 @@
   <a href="https://github.com/BAAI-Brain-Inspired-Group/braintoken">BrainToken</a>
 </p>
 
-**Brainμ MCP** 让你通过智能体处理神经记录和神经词元。你可以用 BrainToken 编码新记录，也可以直接读取 BrainRosetta 已有的词元，按试次、时间、传感器或脑区筛选，导出对齐后的数组，继续用熟悉的分析方法做研究。
+**Brainμ MCP** 是面向 AI 智能体的神经科学研究工具。它通过模型上下文协议（MCP）连接 BrainToken 模型和 BrainRosetta 数据平台。神经科学研究者和 AI 开发者可以用自然语言提出问题，和智能体一起分析数据、检验假设。
+
+智能体可以用 BrainToken 将神经记录转化为离散词元和连续表征，也可以直接复用 BrainRosetta 中已有的词元。研究者可以用这些表征训练模型，探索神经活动与外界刺激、行为之间的关系。要了解词元化保留了哪些与任务相关的信息，可以对原始信号和重建信号做同样的神经科学分析，比较两者的结果。
 
 <a id="examples"></a>
 <a id="representations"></a>
