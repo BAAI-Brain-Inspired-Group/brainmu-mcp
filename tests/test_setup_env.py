@@ -114,14 +114,14 @@ vision = ["open_clip_torch>=2.24"]
         (site / "brainmu_mcp-1.dist-info").mkdir()
         (site / "brainmu_mcp-1.dist-info/METADATA").write_text("Name: brainmu-mcp\nVersion: 1\n")
         src = self.root / "src/brainmu_mcp"
-        vendor = self.root / "vendor/inference"
+        tokenizer = src / "_braintoken"
         src.mkdir(parents=True)
-        vendor.mkdir(parents=True)
-        (site / "checkout.pth").write_text(f"{src.parent}\n{vendor}\n")
+        tokenizer.mkdir()
+        (site / "checkout.pth").write_text(f"{src.parent}\n")
         (src / "__init__.py").touch()
         (src / "server.py").write_text("mcp = None")
-        (vendor / "brainmu_tokenizer_v2.py").write_text("public_checkpoint = None")
-        for name in ("mcp", "torch", "torchvision", "timm", "scipy", "sklearn", "matplotlib"):
+        (tokenizer / "__init__.py").touch()
+        for name in ("mcp", "torch", "torchvision", "scipy", "sklearn", "matplotlib"):
             (site / f"{name}.py").touch()
 
         self.install()

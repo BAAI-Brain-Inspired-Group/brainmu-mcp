@@ -33,7 +33,7 @@ jobs:
           python -m pip install ".[test]"
           python -m pip check
           python -m ruff check src tests scripts examples
-          python -m pytest tests vendor/inference/tests -q
+          python -m pytest tests -q
           python examples/verify_mcp.py
       - name: Check installed package metadata and notices
         working-directory: ${{ runner.temp }}/brainmu-mcp

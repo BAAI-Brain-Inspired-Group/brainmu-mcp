@@ -9,10 +9,9 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from brainmu_tokenizer_v2 import preprocess as pp
-from brainmu_tokenizer_v2._vendor import _behavior_shim
-from brainmu_tokenizer_v2._vendor.data.registry import registry as _load_registry
 
+from .._braintoken import preprocess as pp
+from .._braintoken.registry import registry, variable
 from ..array_io import open_npz
 from ..representations.spatial import sensor_geometry
 from .contracts import CANONICAL_NPZ_SCHEMAS, describe_entry
@@ -30,6 +29,11 @@ def _scalar_str(arr: Any, default: str | None = None) -> str | None:
     return str(val)
 
 
+def _behavior_unit(z, variable_name: str) -> str:
+    # The MCP input contract allows omitting the unit. SpO2 is always in percentage points.
+    return _scalar_str(z.get("unit")) or ("%" if variable_name == "psg_spo2" else "au")
+
+
 def _scalar_float(arr: Any, default: float | None = None) -> float | None:
     if arr is None:
         return default
@@ -42,6 +46,8 @@ def _str_list(arr: Any) -> list[str] | None:
     return [str(x) for x in np.asarray(arr).reshape(-1).tolist()]
 
 
+# Training durations for the 1221 models are advisory, not tokenizer input limits.
+_TRAINING_MINIMUM_S = {"eeg": 0.625, "ieeg": 0.625, "meg": 0.5, "fnirs": 30.0, "spike": 2.0, "calcium": 2.0}
 _SAMPLE_LIMIT = 2**20
 # Python 3.12–3.13 install warning filters and collectors process-wide.
 _WARNING_LOCK = threading.Lock()
@@ -248,7 +254,7 @@ def validate_prepared_npz(
     _volumes: list[VolumeRun] | None = None,
 ) -> dict[str, Any]:
     """Validate a prepared canonical .npz file against brainµ's exact entry contract (CPU-only, fast)."""
-    reg = _load_registry()
+    reg = registry()
     if entry_key not in reg:
         return {
             "status": "error",
@@ -267,9 +273,7 @@ def validate_prepared_npz(
     errors: list[str] = []
     warnings_out: list[str] = []
     stats_summary: dict[str, Any] = {}
-    minimum = pp.SAMPLING["minimum_window_s"].get(entry_key)
-    if entry_key == "human/fnirs":
-        minimum = pp.SAMPLING["fnirs_window_s"]
+    minimum = _TRAINING_MINIMUM_S.get(entry_obj.modality)
     if minimum is not None:
         stats_summary["training_minimum_window_s"] = minimum
     window_count = None
@@ -297,7 +301,7 @@ def validate_prepared_npz(
                     )
                 else:
                     try:
-                        vpol = _behavior_shim.variable(var_name)
+                        vpol = variable(var_name)
                         if not vpol.get("include"):
                             errors.append(f"Behavior variable {var_name!r} is marked include=False in the training vocabulary.")
                     except KeyError:
@@ -317,7 +321,7 @@ def validate_prepared_npz(
                         duration_s = arr.shape[1] / _scalar_float(z["fs"])
                     if arr.shape[1] > entry_obj.canvas[-1]:
                         errors.append(f"Pre-sliced behavior windows exceed {entry_obj.canvas[-1]} samples. Split each window.")
-                unit = _scalar_str(z["unit"] if "unit" in z else None, "au") or "au"
+                unit = _behavior_unit(z, var_name)
                 if not errors:
                     stats_summary["behavior"] = _unit_scale_checks(entry_key, var_name, unit, arr, errors, warnings_out)
                     first_1d = arr if arr.ndim == 1 else arr[0]
@@ -333,8 +337,8 @@ def validate_prepared_npz(
                             entry_obj,
                             var_name,
                             first_1d,
-                            fs=fs,
-                            timestamps=ts if arr.ndim == 1 else None,
+                            fs=fs if ts is None else None,
+                            timestamps=ts,
                             unit=unit,
                             n_time=n_try,
                             allow_excluded=allow_excl,

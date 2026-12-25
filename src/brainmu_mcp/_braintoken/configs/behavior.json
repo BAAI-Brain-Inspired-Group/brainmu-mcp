@@ -1,0 +1,76 @@
+{
+  "model_type": "braintoken",
+  "format_version": 1,
+  "tokenizer": "behavior",
+  "architecture": {
+    "hidden_size": 1024,
+    "encoder_layers": 24,
+    "decoder_layers": 24,
+    "attention_heads": 16,
+    "codebooks": 8,
+    "codebook_size": 4096,
+    "code_dim": 8
+  },
+  "weights": {
+    "file": "model.safetensors",
+    "sha256": "3216af8032449e474c8b1a03749c7bae7e433f27658f062996245027d0e6800a",
+    "dtype": "float32",
+    "state": "ema"
+  },
+  "inputs": {
+    "behavior/continuous": {
+      "layout": "grid_2d",
+      "canvas": [
+        1,
+        7680
+      ],
+      "patch": [
+        1,
+        8
+      ],
+      "in_channels": 1,
+      "encoder_stem_stride": [
+        1,
+        2
+      ],
+      "encoder_stage_strides": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "shortcut_downsample": "conv",
+      "detail_refiner": false,
+      "position_capacity": [
+        1,
+        960
+      ],
+      "rope_base": [
+        50.0
+      ],
+      "accepts_groups": {
+        "ecg": "V",
+        "emg": "V",
+        "eog": "V",
+        "respiration": "au",
+        "locomotion": "au",
+        "eye": "au",
+        "orofacial": "au",
+        "limb": "au",
+        "pose": "au",
+        "force": "au",
+        "effector": "au",
+        "task": "au",
+        "other": "au"
+      },
+      "resample": "none",
+      "normalize": "center_scale",
+      "activation": "identity",
+      "rate_candidates": []
+    }
+  }
+}

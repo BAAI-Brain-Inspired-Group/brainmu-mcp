@@ -6,14 +6,14 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-import brainmu_tokenizer_v2 as bt
 import numpy as np
-from brainmu_tokenizer_v2 import preprocess as pp
-from brainmu_tokenizer_v2._vendor.brainmu_core.preprocessing import needs_antialias, transient_margin
 
+from .. import _braintoken as bt
+from .._braintoken import preprocess as pp
+from .._braintoken._resampling import needs_antialias, transient_margin
 from ..representations.spatial import sensor_geometry
 from .joint import joint_metadata
-from .validator import _groups, _scalar_float, _scalar_str
+from .validator import _behavior_unit, _groups, _scalar_float, _scalar_str
 from .volume import VolumeRun, prepare_volume_run
 
 
@@ -105,7 +105,7 @@ def _continuous_info(arrays, width_s, step_s, partial):
 def _behavior_plan(z, entry, origin, window_s, stride_s):
     data = z["data"]
     name = _scalar_str(z["variable"])
-    unit = _scalar_str(z.get("unit"), "au") or "au"
+    unit = _behavior_unit(z, name)
     allow = bool(np.asarray(z.get("allow_excluded", False)).item())
     ts = np.asarray(z["timestamps_s"], np.float64) if data.ndim == 1 and "timestamps_s" in z else None
     hz = 1.0 / float(np.median(np.diff(ts))) if ts is not None else _scalar_float(z.get("fs"))
@@ -167,6 +167,11 @@ def _volume_plan(entry, volume: VolumeRun):
     }, arrays={"brain_mask": volume.stats.brain_mask, "frame_pairs": indices})
 
 
+def _on_sample_grid(indices):
+    """Use BrainToken's four-ULP tolerance for sample-to-time roundoff."""
+    return np.abs(indices - np.rint(indices)) <= 4 * np.spacing(np.maximum(1., np.abs(indices)))
+
+
 def _source_times(groups, spans, hz, times, origin, timestamps, end):
     """Enclose all source samples used for each window on its original clock."""
     starts, sizes = np.asarray(spans).T
@@ -178,8 +183,7 @@ def _source_times(groups, spans, hz, times, origin, timestamps, end):
             # Count conservation uses every source bin intersecting the output interval.
             fs = 1 / (group.bin_size_s or 1 / fs)
             edges = np.column_stack((starts, starts + sizes / hz)) * fs
-            edges = np.where(np.abs(edges - np.rint(edges)) <= 4 * np.spacing(np.maximum(1., edges)),
-                             np.rint(edges), edges)
+            edges = np.where(_on_sample_grid(edges), np.rint(edges), edges)
             lo, hi = np.floor(edges[:, 0]), np.ceil(edges[:, 1])
         else:
             # window_resample filters from the first to the last interpolation neighbour
@@ -189,7 +193,7 @@ def _source_times(groups, spans, hz, times, origin, timestamps, end):
             if needs_antialias(source_hz=fs, target_hz=hz):
                 margin = transient_margin(source_hz=fs, target_hz=hz)
             elif fs == hz:
-                aligned = np.abs(first - np.rint(first)) <= 4 * np.spacing(np.maximum(1., first))
+                aligned = _on_sample_grid(first)
                 first = np.where(aligned, np.rint(first), first)
                 last = np.where(aligned, first + sizes - 1, last)
             lo, hi = np.floor(first) - margin, np.ceil(last) + 1 + margin
@@ -292,8 +296,8 @@ def plan_windows(
             win = groups
             # Crop before converting entire recordings to float32. Fractional
             # shifts, filters and count conservation need the source timeline.
-            offset = pp.native_sample_index(start, hz) if native else None
-            if offset is not None:
+            if native and _on_sample_grid(start * hz):
+                offset = round(start * hz)
                 win = [replace(g, data=g.data[:, offset:offset + n]) for g in groups]
                 start = 0.0
             return pp.prepare_grid(entry, win, rate_hz=hz, window_start_s=start, n_time=n, max_tokens=budget)

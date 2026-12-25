@@ -8,16 +8,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-import brainmu_tokenizer_v2 as bt
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-from brainmu_tokenizer_v2 import preprocess as pp
 from scipy import signal as sp_signal
 
+from .. import _braintoken as bt
+from .._braintoken import preprocess as pp
 from ..analysis.preprocessing import EEG_PHYSIOLOGICAL_BANDS
 from ..array_io import BundleWriter, open_npz
 from ..plot_style import PALETTE, apply_pub_style, despine
@@ -69,6 +69,17 @@ def _prefetch(batches):
             yield batch
 
 
+def _encode_with_hidden(tok: bt.Tokenizer, windows: list[pp.Prepared]):
+    """Save the final normalized encoder states before BrainToken projects them to 64 dimensions."""
+    hidden = []
+    # The caller holds the runtime lock. Remove the hook even if encoding fails.
+    with tok.model.quant_proj.register_forward_pre_hook(lambda _, args: hidden.append(args[0].detach())):
+        encoded = tok.encode(windows)
+    if len(hidden) != len(encoded) or any(len(h) != e.n_tokens for h, e in zip(hidden, encoded)):
+        raise ValueError("Encoder states do not align with the returned tokens.")
+    return encoded, hidden
+
+
 def _encode_batches(tok, key, plan, writer, reps, strict):
     entry = tok.entry(key)
     n_windows = len(plan.times)
@@ -82,9 +93,12 @@ def _encode_batches(tok, key, plan, writer, reps, strict):
     if str(tok.device).startswith("cuda") and n_windows > size:
         batches = _prefetch(batches)
 
-    options = {"return_encoder_features": True} if "encoder_features" in reps else {}
     for batch in batches:
-        encoded = tok.encode([item[3] for item in batch], batch=not strict, **options)
+        windows = [item[3] for item in batch]
+        if "encoder_features" in reps:
+            encoded, hidden = _encode_with_hidden(tok, windows)
+        else:
+            encoded = tok.encode(windows)
         if len(encoded) != len(batch):
             raise ValueError("Tokenizer returned a different number of blocks than requested.")
         if offsets is None:
@@ -110,7 +124,7 @@ def _encode_batches(tok, key, plan, writer, reps, strict):
         masks = torch.stack([e.token_mask for e in encoded]).cpu().numpy()
         vectors = {"prequant": pre, "codevec": code}
         if "encoder_features" in reps:
-            vectors["encoder"] = torch.cat([e.encoder_features for e in encoded]).cpu().numpy()
+            vectors["encoder"] = torch.cat(hidden).cpu().numpy()
         if "decoder_features" in reps:
             vectors["decoder"] = torch.cat(tok.decoder_features(encoded, stage="decoder")).cpu().numpy()
         for name in ("encoder", "decoder"):
@@ -191,7 +205,7 @@ def _encode_batches(tok, key, plan, writer, reps, strict):
         "route": tok.species,
         "asset_sha256": tok.sha256,
         "weight_state": tok.weight_state,
-        "training_step": tok.step,
+        "training_step": getattr(tok, "step", None),
         "tokenizer_version": bt.__version__,
         "device_used": str(tok.device),
         "n_windows": n_windows,
@@ -365,7 +379,6 @@ def decode_and_qc_bundle(
 
     with open_npz(bundle_file(bdir, manifest, "tokens_and_side.npz")) as tz:
         ids_flat = tz["ids_flat"]
-        coords_flat = tz["coordinates_flat"]
         block_offsets = tz["block_token_offsets"]
         token_masks = tz["token_masks"]
         obs_masks = tz["obs_masks"]
@@ -428,13 +441,9 @@ def decode_and_qc_bundle(
             for b in range(n_blocks):
                 a, b_end = int(block_offsets[w, b]), int(block_offsets[w, b + 1])
                 enc_blocks.append(
-                    bt.Encoded(
-                        entry=entry_key,
-                        ids=torch.from_numpy(ids_flat[a:b_end].copy()),
-                        token_mask=torch.from_numpy(token_masks[w, b].copy()),
-                        grid=grid_shape,
-                        coordinates=torch.from_numpy(coords_flat[a:b_end].copy()),
-                        prequant=torch.zeros((b_end - a, 64), dtype=torch.float32),
+                    tok.from_ids(
+                        entry_key, ids_flat[a:b_end].copy(), token_masks[w, b].copy(),
+                        checkpoint_sha256=tok.sha256,
                     )
                 )
                 # Large archive members are mapped read-only. Torch expects

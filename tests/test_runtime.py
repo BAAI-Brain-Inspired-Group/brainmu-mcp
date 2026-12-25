@@ -34,8 +34,8 @@ class RuntimeTests(unittest.TestCase):
         path = self.root / "human"
         path.mkdir()
         (path / "model.safetensors").touch()
-        with patch("brainmu_mcp.braintoken.runtime.bt.public_checkpoint", return_value=("human", "digest")), \
-             patch("brainmu_mcp.braintoken.runtime.bt.load", return_value=SimpleNamespace(species="human")) as load:
+        with patch("brainmu_mcp.braintoken.runtime.checkpoints.public_checkpoint", return_value=("human", "digest")), \
+             patch("brainmu_mcp.braintoken.runtime.checkpoints.load", return_value=SimpleNamespace(species="human")) as load:
             info = rt.available_routes()["human"]
             self.assertEqual((info["present"], info["format"], info["sha256"]), (True, "braintoken-1221", "digest"))
             load.assert_not_called()

@@ -915,7 +915,7 @@ async def server_status(run_selftest: bool = False, selftest_routes: list[str] |
     """Check the running server version, device, weights and enabled specialist tools.
 
     Args:
-        run_selftest: Set True to run brainmu_tokenizer_v2.selftest across all present routes (checks exact canvas
+        run_selftest: Set True to run the BrainToken reference checks across all present routes (checks exact canvas
             agreement and token ID agreement against bundled synthetic references).
         selftest_routes: Optional subset of routes (e.g. ['human', 'mouse']) to selftest.
     """

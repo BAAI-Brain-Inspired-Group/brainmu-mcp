@@ -120,7 +120,7 @@ is_healthy_isolated_venv() {
     fi
   fi
   "${VENV_DIR}/bin/python" -c \
-    "import pathlib, sys, brainmu_mcp, brainmu_tokenizer_v2, mcp, torch, torchvision, timm, scipy, sklearn, matplotlib
+    "import pathlib, sys, brainmu_mcp, brainmu_mcp._braintoken, mcp, torch, torchvision, scipy, sklearn, matplotlib
 root = pathlib.Path(sys.argv[1]).resolve()
 venv = (root / '.venv').resolve()
 assert pathlib.Path(sys.prefix).resolve() == venv, f'sys.prefix mismatch: {sys.prefix} != {venv}'
@@ -184,11 +184,11 @@ new_home = str(py_ver_dir / "bin")
 new_cfg = re.sub(r"^home\s*=.*$", f"home = {new_home}", cfg_text, count=1, flags=re.MULTILINE)
 cfg_path.write_text(new_cfg, encoding="utf-8")
 
-# Resolve both editable packages from the relocated source tree.
+# Resolve the editable package from the relocated source tree.
 for sp in venv_dir.glob("lib/python*/site-packages"):
     for pth in sp.glob("__editable__.brainmu_mcp*.pth"):
         pth.unlink()  # An installer may have hard-linked this file into a cache.
-        pth.write_text(f"{root / 'src'}\n{root / 'vendor/inference'}\n", encoding="utf-8")
+        pth.write_text(f"{root / 'src'}\n", encoding="utf-8")
 
 # Rewrite shebangs and activate scripts in .venv/bin/
 old_venv = f"{old_root}/.venv" if old_root else None
@@ -439,12 +439,12 @@ import sys
 from pathlib import Path
 
 from brainmu_mcp.server import mcp
-from brainmu_tokenizer_v2 import __file__ as tokenizer, public_checkpoint
+from brainmu_mcp._braintoken import __file__ as tokenizer
 
 if sys.argv[2] == "1":
     import av, open_clip, sentencepiece, transformers
 
-if not Path(tokenizer).resolve().is_relative_to((Path(sys.argv[1]) / "vendor/inference").resolve()):
+if not Path(tokenizer).resolve().is_relative_to((Path(sys.argv[1]) / "src/brainmu_mcp/_braintoken").resolve()):
     raise SystemExit("Unexpected tokenizer import. Rebuild with --reinstall.")
 PYTHON
 

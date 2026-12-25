@@ -1,0 +1,417 @@
+{
+  "model_type": "braintoken",
+  "format_version": 1,
+  "tokenizer": "human",
+  "architecture": {
+    "hidden_size": 1024,
+    "encoder_layers": 24,
+    "decoder_layers": 24,
+    "attention_heads": 16,
+    "codebooks": 8,
+    "codebook_size": 4096,
+    "code_dim": 8
+  },
+  "weights": {
+    "file": "model.safetensors",
+    "sha256": "46ee82ad8f13b152f353be8d86065c72c75051d3a48fd28956d82cd21fa98e1b",
+    "dtype": "float32",
+    "state": "ema"
+  },
+  "inputs": {
+    "human/eeg": {
+      "layout": "grid_2d",
+      "canvas": [
+        256,
+        3840
+      ],
+      "patch": [
+        8,
+        8
+      ],
+      "in_channels": 1,
+      "encoder_stem_stride": [
+        2,
+        2
+      ],
+      "encoder_stage_strides": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "shortcut_downsample": "conv",
+      "detail_refiner": false,
+      "stem_group": "voltage_2d",
+      "position_capacity": [
+        64,
+        960
+      ],
+      "rope_base": [
+        50.0,
+        200.0
+      ],
+      "accepts_groups": {
+        "eeg": "V"
+      },
+      "resample": "interp_antialias",
+      "normalize": "center_scale",
+      "activation": "identity",
+      "supported_rate_hz": [
+        128,
+        1024
+      ],
+      "rate_candidates": [
+        128,
+        256,
+        512,
+        768,
+        1024
+      ]
+    },
+    "human/ieeg": {
+      "layout": "grid_2d",
+      "canvas": [
+        256,
+        3840
+      ],
+      "patch": [
+        8,
+        8
+      ],
+      "in_channels": 1,
+      "encoder_stem_stride": [
+        2,
+        2
+      ],
+      "encoder_stage_strides": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "shortcut_downsample": "conv",
+      "detail_refiner": false,
+      "stem_group": "voltage_2d",
+      "position_capacity": [
+        64,
+        960
+      ],
+      "rope_base": [
+        50.0,
+        200.0
+      ],
+      "accepts_groups": {
+        "ieeg": "V",
+        "ieeg_au": "au"
+      },
+      "resample": "interp_antialias",
+      "normalize": "center_scale",
+      "activation": "identity",
+      "supported_rate_hz": [
+        128,
+        1024
+      ],
+      "rate_candidates": [
+        128,
+        256,
+        512,
+        768,
+        1024
+      ]
+    },
+    "human/meg": {
+      "layout": "grid_2d",
+      "canvas": [
+        384,
+        2400
+      ],
+      "patch": [
+        8,
+        8
+      ],
+      "in_channels": 3,
+      "encoder_stem_stride": [
+        2,
+        2
+      ],
+      "encoder_stage_strides": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "shortcut_downsample": "conv",
+      "detail_refiner": false,
+      "position_capacity": [
+        96,
+        600
+      ],
+      "rope_base": [
+        50.0,
+        200.0
+      ],
+      "accepts_groups": {
+        "mag": "T",
+        "grad_axial": "T",
+        "grad_planar": "T/m"
+      },
+      "resample": "interp_antialias",
+      "normalize": "center_scale",
+      "activation": "identity",
+      "supported_rate_hz": [
+        300,
+        1200
+      ],
+      "rate_candidates": [
+        300,
+        400,
+        500,
+        600,
+        800,
+        1000,
+        1200
+      ],
+      "slots": [
+        {
+          "name": "radial",
+          "sensor_groups": [
+            "mag",
+            "grad_axial"
+          ],
+          "resample": "interp_antialias",
+          "normalize": "center_scale",
+          "activation": "identity"
+        },
+        {
+          "name": "grad_planar_a",
+          "sensor_groups": [
+            "grad_planar"
+          ],
+          "resample": "interp_antialias",
+          "normalize": "center_scale",
+          "activation": "identity"
+        },
+        {
+          "name": "grad_planar_b",
+          "sensor_groups": [
+            "grad_planar"
+          ],
+          "resample": "interp_antialias",
+          "normalize": "center_scale",
+          "activation": "identity"
+        }
+      ]
+    },
+    "human/fnirs": {
+      "layout": "grid_2d",
+      "canvas": [
+        128,
+        320
+      ],
+      "patch": [
+        8,
+        8
+      ],
+      "in_channels": 2,
+      "encoder_stem_stride": [
+        2,
+        2
+      ],
+      "encoder_stage_strides": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "shortcut_downsample": "conv",
+      "detail_refiner": false,
+      "position_capacity": [
+        32,
+        80
+      ],
+      "rope_base": [
+        50.0,
+        200.0
+      ],
+      "accepts_groups": {
+        "hbo": "M",
+        "hbr": "M"
+      },
+      "resample": "interp_antialias",
+      "normalize": "center_scale",
+      "activation": "identity",
+      "supported_rate_hz": [
+        4,
+        10
+      ],
+      "rate_candidates": [
+        4,
+        5,
+        8,
+        10
+      ],
+      "slots": [
+        {
+          "name": "hbo",
+          "sensor_groups": [
+            "hbo"
+          ],
+          "resample": "interp_antialias",
+          "normalize": "center_scale",
+          "activation": "identity"
+        },
+        {
+          "name": "hbr",
+          "sensor_groups": [
+            "hbr"
+          ],
+          "resample": "interp_antialias",
+          "normalize": "center_scale",
+          "activation": "identity"
+        }
+      ]
+    },
+    "human/fmri_dynamic": {
+      "layout": "volume_4d",
+      "canvas": [
+        2,
+        96,
+        96,
+        96
+      ],
+      "patch": [
+        2,
+        8,
+        8,
+        8
+      ],
+      "in_channels": 1,
+      "encoder_stem_stride": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "encoder_stage_strides": [
+        [
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          2,
+          2
+        ]
+      ],
+      "shortcut_downsample": "conv",
+      "detail_refiner": true,
+      "position_capacity": [
+        2,
+        24,
+        24,
+        24
+      ],
+      "rope_base": [
+        10.0
+      ],
+      "representation": "dynamic",
+      "accepts_groups": {
+        "bold": "au"
+      },
+      "resample": "none",
+      "normalize": "voxel",
+      "activation": "identity",
+      "rate_candidates": []
+    },
+    "human/fmri_static": {
+      "layout": "volume_4d",
+      "canvas": [
+        1,
+        96,
+        96,
+        96
+      ],
+      "patch": [
+        1,
+        8,
+        8,
+        8
+      ],
+      "in_channels": 2,
+      "encoder_stem_stride": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "encoder_stage_strides": [
+        [
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          2,
+          2
+        ]
+      ],
+      "shortcut_downsample": "conv",
+      "detail_refiner": true,
+      "position_capacity": [
+        2,
+        24,
+        24,
+        24
+      ],
+      "rope_base": [
+        10.0
+      ],
+      "representation": "static",
+      "accepts_groups": {
+        "bold": "au"
+      },
+      "resample": "none",
+      "normalize": "global_brain",
+      "activation": "identity",
+      "rate_candidates": [],
+      "slots": [
+        {
+          "name": "mean_map",
+          "sensor_groups": [],
+          "resample": "none",
+          "normalize": "global_brain",
+          "activation": "identity"
+        },
+        {
+          "name": "log_sigma_map",
+          "sensor_groups": [],
+          "resample": "none",
+          "normalize": "none",
+          "activation": "identity"
+        }
+      ]
+    }
+  }
+}

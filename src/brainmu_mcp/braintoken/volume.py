@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from brainmu_tokenizer_v2 import preprocess as pp
 
+from .._braintoken import preprocess as pp
+from .._braintoken._normalization import compute_std_floor
 from ..representations.spatial import volume_geometry
 
 
@@ -73,7 +74,7 @@ def _volume_statistics(run: np.ndarray, template: np.ndarray) -> pp.VolumeStatis
         mean_volume=mean,
         std_volume=std,
         brain_mask=mask,
-        std_floor=pp.compute_std_floor(s, unit="au"),
+        std_floor=compute_std_floor(s, unit="au"),
         global_mean=global_mean,
         global_std=float(np.sqrt(np.mean(s * s + (m - global_mean) ** 2))),
     )
@@ -131,7 +132,7 @@ def _excerpt(z, frames, mask, entry):
     # BrainToken exports float32 maps and float64 scalars. Compare their
     # whole-run moments before combining the static and dynamic routes.
     m, s = mean[mask].astype(float), std[mask].astype(float)
-    expected = dict(std_floor=pp.compute_std_floor(s, unit="au"), global_mean=m.mean(),
+    expected = dict(std_floor=compute_std_floor(s, unit="au"), global_mean=m.mean(),
                     global_std=np.sqrt(np.mean(s * s + (m - m.mean()) ** 2)))
     for key, value in expected.items():
         if not np.isclose(scalars[key], value, rtol=1e-5, atol=1e-8):

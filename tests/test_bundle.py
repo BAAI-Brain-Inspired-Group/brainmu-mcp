@@ -10,14 +10,15 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
-from brainmu_tokenizer_v2 import preprocess as pp
-from brainmu_tokenizer_v2._vendor.data.registry import registry
 
+from brainmu_mcp._braintoken import preprocess as pp
+from brainmu_mcp._braintoken.registry import registry
 from brainmu_mcp.analysis.trajectories import analyze_latent_trajectories
 from brainmu_mcp.array_io import BundleWriter, open_npz
 from brainmu_mcp.braintoken.encoder import (
     _band_error_ratio,
     _batches,
+    _encode_with_hidden,
     _signal_sha256,
     decode_and_qc_bundle,
     encode_neural_to_bundle,
@@ -34,6 +35,24 @@ class BundleTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.bundle = self.root / "bundle"
+
+    def test_encoder_states_follow_tokens_and_hook_does_not_survive_failure(self):
+        projection = torch.nn.Identity()
+        model = SimpleNamespace(quant_proj=projection)
+        windows = [torch.ones(2, 1024), torch.zeros(1, 1024)]
+
+        def encode(items):
+            if items[-1] is None:
+                projection(items[0])
+                raise TypeError("invalid window")
+            return [SimpleNamespace(n_tokens=len(projection(x))) for x in items]
+
+        tok = SimpleNamespace(model=model, encode=encode)
+        _, hidden = _encode_with_hidden(tok, windows)
+        torch.testing.assert_close(hidden, windows)
+        with self.assertRaises(TypeError):
+            _encode_with_hidden(tok, [*windows, None])
+        self.assertFalse(projection._forward_pre_hooks)
 
     def _inspection_bundle(self, *, archive=False, manifest=None, **arrays):
         self.bundle.mkdir(exist_ok=True)
@@ -245,11 +264,11 @@ class BundleTests(unittest.TestCase):
         token = SimpleNamespace(ids=torch.zeros(1, 8, dtype=torch.long), grid=(1, 1),
                                 token_mask=torch.ones(1, dtype=torch.bool), coordinates=torch.zeros(1, 2, dtype=torch.long),
                                 prequant=torch.ones(1, 64))
-        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry),
+        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens,
                               sha256="test", step=1, species=entry.key.split("/")[0], weight_state="ema", device="cpu",
                               encode=lambda blocks, **kwargs: [token] * len(blocks),
                               codebook_vectors=lambda ids: torch.ones(len(ids), 64),
-                              decode=decode)
+                              from_ids=lambda key, ids, mask, **kwargs: token, decode=decode)
         return SimpleNamespace(lock=nullcontext(), get_tokenizer=lambda *a, **kw: tok)
 
     @patch("brainmu_mcp.braintoken.encoder._render_qc_figure")
@@ -369,7 +388,7 @@ class BundleTests(unittest.TestCase):
 
     def test_partial_tail_uses_sample_counts(self):
         entry = registry()["human/eeg"]
-        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry))
+        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens)
         raw = np.ones((1, 256 * 31))
         plan = plan_windows(tok, dict(data=raw, fs=256.), entry.key, 60.)
         self.assertEqual(plan.extra["effective_window_s"], 15.)
@@ -426,7 +445,7 @@ class BundleTests(unittest.TestCase):
 
     def test_continuous_plan_matches_full_resampling(self):
         entry = registry()["mouse/eeg"]
-        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry))
+        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens)
         raw = np.random.default_rng(7).normal(0, 1e-5, (1, 900)).astype(np.float32)
         raw[:, 255:259] = np.nan
         for fs, stride in [(256.0, 0.5), (250.0, 0.503)]:

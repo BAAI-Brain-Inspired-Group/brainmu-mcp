@@ -5,8 +5,6 @@
 build/
 dist/
 *.egg-info/
-vendor/inference/*.egg-info/
-vendor/inference/build/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
@@ -23,7 +21,7 @@ workspace_default/
 .env
 .env.*
 *.npz
-!vendor/inference/brainmu_tokenizer_v2/_selftest_data/inputs.npz
+!src/brainmu_mcp/_braintoken/configs/reference.npz
 *.npy
 *.tar
 *.tar.gz

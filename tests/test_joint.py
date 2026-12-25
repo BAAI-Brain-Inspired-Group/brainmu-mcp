@@ -7,9 +7,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-from brainmu_tokenizer_v2 import preprocess as pp
-from brainmu_tokenizer_v2._vendor.data.registry import registry
 
+from brainmu_mcp._braintoken import preprocess as pp
+from brainmu_mcp._braintoken.registry import registry
 from brainmu_mcp.braintoken.joint import (
     _restore_maps,
     joint_metadata,
@@ -25,6 +25,10 @@ class ToyTokenizer:
     def entry(self, key):
         t = 2 if key.endswith("_dynamic") else 1
         return SimpleNamespace(key=key, canvas=(t, 2, 2, 2), patch=(t, 1, 1, 1), in_channels=3 - t)
+
+    def from_ids(self, key, ids, token_mask, *, checkpoint_sha256):
+        assert checkpoint_sha256 == self.sha256
+        return SimpleNamespace(entry=key, ids=ids, token_mask=token_mask)
 
     def decode(self, encoded, masks):
         decoded = []

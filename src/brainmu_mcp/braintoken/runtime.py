@@ -10,10 +10,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import brainmu_tokenizer_v2 as bt
 import torch
 
+from .. import _braintoken as bt
 from ..config import RuntimeConfig
+from . import checkpoints
 
 # The 1221 configurations also pin the corresponding model digests.
 RELEASES = {
@@ -62,7 +63,7 @@ class ModelRuntime:
     @staticmethod
     def _checkpoint(path: Path, route: str) -> dict[str, Any]:
         """Read metadata only. The tokenizer verifies the actual bytes at load time."""
-        public = bt.public_checkpoint(path)
+        public = checkpoints.public_checkpoint(path)
         if public is not None:
             species, sha = public
             filename = "model.safetensors"
@@ -85,7 +86,7 @@ class ModelRuntime:
         for route in ROUTES:
             path = self.config.weights_dir / route
             item = dict(present=False, path=str(path), loaded=route in self._routes,
-                        repository=f"baai-brain/braintoken-1221-{route}", download_bytes=RELEASES[route][1])
+                        repository=bt.REPO_IDS[route], download_bytes=RELEASES[route][1])
             if path.is_dir():
                 try:
                     item.update(self._checkpoint(path, route), present=True, load_seconds=self._route_load_sec.get(route))
@@ -100,12 +101,12 @@ class ModelRuntime:
             raise ValueError(f"Choose one of {ROUTES}.")
         revision, size = RELEASES[route]
         path = self.config.weights_dir / route
-        repo = f"baai-brain/braintoken-1221-{route}"
+        repo = bt.REPO_IDS[route]
         # Network I/O and file verification do not touch the resident model cache.
         with self._download_lock:
             config = path / "config.json"
             model = path / "model.safetensors"
-            legacy = any((path / name).exists() for name in ("ema.safetensors", "COMPLETE.json", "encoding_spec.json"))
+            legacy = any((path / name).exists() for name in checkpoints.LEGACY_FILES)
             reused = legacy or (config.is_file() and model.is_file())
             if not reused:
                 from huggingface_hub import hf_hub_download
@@ -120,7 +121,7 @@ class ModelRuntime:
                             raise ValueError(f"Could not fetch {repo}/{file.name} ({type(exc).__name__}). "
                                              f"Check Hub connectivity, offline mode and space for {size} bytes "
                                              f"at {path}. Retry this route. An interrupted file may restart from zero.") from None
-                    if file == config and bt.public_checkpoint(path)[0] != route:
+                    if file == config and checkpoints.public_checkpoint(path)[0] != route:
                         raise ValueError(f"Wrong BrainToken configuration at {path}.")
             meta = self._checkpoint(path, route)
             file = path / "ema.safetensors" if legacy else model
@@ -162,7 +163,7 @@ class ModelRuntime:
                     torch.cuda.empty_cache()
 
             t0 = time.time()
-            tok = bt.load(rpath, device=self._device)
+            tok = checkpoints.load(rpath, device=self._device)
             self._routes[cache_key] = tok
             self._route_load_sec[cache_key] = round(time.time() - t0, 2)
             return tok
@@ -270,8 +271,6 @@ class ModelRuntime:
             "siglip": siglip_available,
         }
         if run_selftest:
-            from brainmu_tokenizer_v2 import selftest
-
             with self._lock:
                 present_routes = selftest_routes or [r for r, meta in out["routes"].items() if meta["present"]]
                 for route in present_routes:
@@ -279,8 +278,10 @@ class ModelRuntime:
                     if not meta or not meta["present"]:
                         detail = (meta or {}).get("error", f"Check {self.config.weights_dir} and route name.")
                         raise ValueError(f"Cannot test {route!r}. {detail}")
-                out["selftest"] = (selftest.run(self.config.weights_dir, device=self._device, routes=present_routes)
-                                   if present_routes else {})
+                out["selftest"] = {
+                    route: checkpoints.check_reference(checkpoints.load(self.config.weights_dir / route, device=self._device))
+                    for route in present_routes
+                }
         return out
 
 

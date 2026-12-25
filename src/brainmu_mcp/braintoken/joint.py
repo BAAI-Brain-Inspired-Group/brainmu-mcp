@@ -5,11 +5,11 @@ import hashlib
 import zipfile
 from pathlib import Path
 
-import brainmu_tokenizer_v2 as bt
 import numpy as np
 import torch
-from brainmu_tokenizer_v2 import preprocess as pp
 
+from .. import _braintoken as bt
+from .._braintoken import preprocess as pp
 from ..array_io import open_npz
 from ..representations.bundle import bundle_file, check_tokenizer, read_manifest
 from ..representations.spatial import volume_geometry
@@ -133,9 +133,6 @@ def _decode(tok, key, ids, canvas, lengths, order):
     entry = tok.entry(key)
     occupied = _cells(entry, canvas)
     token_mask = torch.from_numpy(occupied.ravel())
-    coordinates = torch.from_numpy(np.argwhere(occupied))
-    # The BrainToken decoder uses IDs only. No pre-quantization features are loaded.
-    dummy = torch.empty((len(coordinates), 64))
     mask = np.broadcast_to(canvas, (entry.in_channels, *entry.canvas)).copy()
     short = mask.copy()
     short[:, 1:] = False
@@ -144,7 +141,7 @@ def _decode(tok, key, ids, canvas, lengths, order):
         encoded, observed = [], []
         for w in order[i:i + size]:
             block = torch.tensor(ids[w], dtype=torch.long)
-            encoded.append(bt.Encoded(key, block, token_mask, occupied.shape, coordinates, dummy))
+            encoded.append(tok.from_ids(key, block, token_mask, checkpoint_sha256=tok.sha256))
             observed.append(mask if lengths[w] == entry.canvas[0] else short)
         decoded = tok.decode(encoded, masks=observed)
         if len(decoded) != len(encoded):

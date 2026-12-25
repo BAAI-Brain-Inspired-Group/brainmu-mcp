@@ -4,17 +4,15 @@ import json
 from pathlib import Path
 from typing import Any
 
-import brainmu_tokenizer_v2 as bt
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import torch
-from brainmu_tokenizer_v2._vendor.data.registry import registry
 from scipy import signal as sp_signal
 from sklearn.cluster import KMeans
 
+from .._braintoken.registry import registry
 from ..array_io import open_npz
 from ..braintoken.runtime import ModelRuntime, get_runtime
 from ..plot_style import PALETTE, apply_pub_style, despine
@@ -243,13 +241,9 @@ def interpret_task_representations(
                     continue
                 row = candidates[0]
                 pick_ch = row - first_row
-                enc_blk = bt.Encoded(
-                    entry=entry_key,
-                    ids=torch.from_numpy(ids_flat[a0:b0].copy()),
-                    token_mask=torch.from_numpy(token_masks[ew, block].copy()),
-                    grid=grid_shape,
-                    coordinates=torch.from_numpy(coords_flat[a0:b0].copy()),
-                    prequant=torch.zeros((b0 - a0, preq_flat.shape[1]), dtype=torch.float32),
+                enc_blk = tok.from_ids(
+                    entry_key, ids_flat[a0:b0].copy(), token_masks[ew, block].copy(),
+                    checkpoint_sha256=tok.sha256,
                 )
                 rec_n = tok.decode([enc_blk], masks=[obs])[0]
                 phys_v = rec_n.astype(np.float64) * phys_scale[ew, block] + phys_offset[ew, block]

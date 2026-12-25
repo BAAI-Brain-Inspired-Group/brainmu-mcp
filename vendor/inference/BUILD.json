@@ -1,6 +1,0 @@
-{
-  "source_commit": "ce921926b29b4ed9c0e8b9a1eea81ef7d5979fbc",
-  "source": "BrainToken",
-  "scope": "Inference subset with BrainToken 1221 checkpoint support",
-  "vendor_manifest": "brainmu_tokenizer_v2/_vendor/VENDOR.json"
-}

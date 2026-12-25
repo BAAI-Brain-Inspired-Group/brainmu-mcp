@@ -5,9 +5,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
-from brainmu_tokenizer_v2 import preprocess as pp
-from brainmu_tokenizer_v2._vendor.data.registry import registry
 
+from brainmu_mcp._braintoken import preprocess as pp
+from brainmu_mcp._braintoken.registry import registry
 from brainmu_mcp.array_io import open_npz
 from brainmu_mcp.braintoken.joint import joint_metadata
 from brainmu_mcp.braintoken.validator import (

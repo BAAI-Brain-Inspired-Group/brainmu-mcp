@@ -79,7 +79,12 @@ class InterpretationTests(unittest.TestCase):
             self.assertEqual(encoded[0].ids[0, 0].item(), 16)
             return [np.zeros_like(masks[0], float)]
 
-        tok = SimpleNamespace(sha256="test", decode=decode)
+        def from_ids(key, ids, mask, *, checkpoint_sha256):
+            self.assertEqual((key, checkpoint_sha256), (manifest["entry"], "test"))
+            self.assertEqual(len(ids), mask.sum())
+            return SimpleNamespace(ids=ids)
+
+        tok = SimpleNamespace(sha256="test", from_ids=from_ids, decode=decode)
         runtime = SimpleNamespace(lock=nullcontext(), get_tokenizer=lambda k: tok)
         with patch("brainmu_mcp.analysis.interpretability._render_interpretability_figure") as draw:
             (root / "manifest.json").write_text(json.dumps(dict(manifest, patch_shape=[1, 8])))

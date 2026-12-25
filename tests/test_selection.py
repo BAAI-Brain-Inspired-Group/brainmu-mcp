@@ -6,9 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-from brainmu_tokenizer_v2 import preprocess as pp
-from brainmu_tokenizer_v2._vendor.data.registry import registry
 
+from brainmu_mcp._braintoken import preprocess as pp
+from brainmu_mcp._braintoken.registry import registry
 from brainmu_mcp.braintoken.validator import validate_prepared_npz
 from brainmu_mcp.braintoken.vision_siglip import _extract_frames
 from brainmu_mcp.braintoken.windows import plan_windows
@@ -37,7 +37,7 @@ class SelectionTests(unittest.TestCase):
         from brainmu_mcp.analysis.readouts import compare_neural_representations
 
         entry = registry()["human/eeg"]
-        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry))
+        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens)
         fs = 512
         signal = np.random.default_rng(0).normal(0, 1e-5, (2, 6 * fs))
         clock = 20 + np.arange(signal.shape[1] + 1) / fs * 1.001
@@ -80,7 +80,7 @@ class SelectionTests(unittest.TestCase):
                                                 ("mouse/spike", 50, 20, .25, [[0, 13], [12, 25]])):
             with self.subTest(entry=name):
                 entry = registry()[name]
-                tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry))
+                tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens)
                 signal = np.ones((2, 4 * fs))
                 plan = plan_windows(tok, dict(data=signal, fs=fs), name, window_s=width, rate_hz=rate)
                 source = plan.arrays["window_source_times_s"]
@@ -338,7 +338,7 @@ class SelectionTests(unittest.TestCase):
         times = np.linspace(66.42507, 72.29535, 60)
         end = 72.39484  # next native frame, 20 microseconds before times[-1] + 1/fs
         entry = registry()["mouse/calcium"]
-        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry))
+        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens)
         dff = np.sin(np.arange(60))[None, :]
         dff[0, 23] = np.nan
         source = dict(groups=["dff", "event"], data_dff=dff, data_event=np.ones_like(dff),
@@ -362,7 +362,7 @@ class SelectionTests(unittest.TestCase):
     def test_fractional_rate_contiguous_windows_keep_all_samples(self):
         fs = 10.049241282283683
         entry = registry()["mouse/calcium"]
-        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry))
+        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens)
         for n in (60, 61):
             ts = 66.42507 + np.arange(n + 1) / fs
             source = dict(groups=["dff"], data_dff=np.sin(np.arange(n))[None], fs=fs,
@@ -401,7 +401,7 @@ class SelectionTests(unittest.TestCase):
 
     def test_real_clock_and_presliced_validation(self):
         entry = registry()["human/eeg"]
-        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: pp.full_window_tokens(entry))
+        tok = SimpleNamespace(entry=lambda _: entry, window_tokens=lambda _: entry.max_tokens)
         times = 42. + np.arange(256) / 255.98
         signal = np.random.default_rng(0).normal(0, 1e-5, (2, 256))
         z = dict(data=signal, fs=256., timestamps_s=times)

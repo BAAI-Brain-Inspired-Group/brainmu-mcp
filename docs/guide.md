@@ -375,6 +375,6 @@ For single-target probes `block_cv_ridge_metric` reports Pearson r for scalar ta
 
 ## Reproduce the checks
 
-Install the project with the `test` extra. Check the code with `python -m ruff check src tests scripts examples`. Run `python -m pytest tests vendor/inference/tests -q` and `python examples/verify_mcp.py`. These checks run on CPU without weights. With all four routes configured, `.venv/bin/python tests/test_formal_4routes.py` also checks model inference over MCP.
+Install the project with the `test` extra. Check the code with `python -m ruff check src tests scripts examples`. Run `python -m pytest tests -q` and `python examples/verify_mcp.py`. These checks run on CPU without weights. With all four routes configured, `.venv/bin/python tests/test_formal_4routes.py` also checks model inference over MCP.
 
 From a Git checkout, `python scripts/package_release.py` builds a source archive from the public files in `HEAD` and prints its SHA-256 digest.

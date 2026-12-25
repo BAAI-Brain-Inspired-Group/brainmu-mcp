@@ -1,0 +1,792 @@
+{
+  "declared_units": [
+    "%",
+    "V",
+    "cm/s",
+    "provider_unspecified",
+    "px",
+    "uV"
+  ],
+  "variables": {
+    "activity": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "camera": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "cursor_pos": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "cursor_vel": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "derivative_pupil_size": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "ecg": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "emg": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "emg_neck": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "environment_id": {
+      "include": true,
+      "normalize": "fixed_range",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "eog": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "eval_mask": {
+      "include": false,
+      "normalize": "none"
+    },
+    "eye": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "eye_blink": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "eye_pos": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "eye_x": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "eye_xdiam": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "eye_y": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "eye_ydiam": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "finger_pos": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "finger_pos_index": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "finger_pos_mrs": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "finger_vel": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "finger_vel_index": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "finger_vel_mrs": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "force": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "gaze": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "hand_acceleration": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "hand_pos": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "hand_position": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "hand_vel": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "hand_velocity": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "jaw_likelihood": {
+      "include": true,
+      "normalize": "fixed_range",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "jaw_x": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "jaw_y": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "joint_ang": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "joint_vel": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "lick_rater": {
+      "include": false,
+      "normalize": "center_scale"
+    },
+    "lick_rates": {
+      "include": false,
+      "normalize": "center_scale"
+    },
+    "motion": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "muscle_len": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "muscle_vel": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "ndimrdp_seeds": {
+      "include": false,
+      "normalize": "none"
+    },
+    "nose_likelihood": {
+      "include": true,
+      "normalize": "fixed_range",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "nose_x": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "nose_y": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pose_body": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pose_left": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pose_right": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "position": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "probe_direction": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "probe_pos": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "probe_speed": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_abdo": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_abdominal_effort": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_abdominal_effort_1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_abdominal_effort_2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_aml_l": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_aml_r": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_body_activity": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_body_position_2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_channel_43": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_chest": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_chin1_chin3": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_chin2_chin3": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_chin_2_chin_3": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_cpap_flow": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_cpap_press": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_cpap_pressure": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_dc1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_dc2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_dc4": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_dc5": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_dc6": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_derived_hr": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_dhr": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_e1_m2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_e2_m2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_eeg_fp2_a1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_effort_composite": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_emg1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_emg2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_emg3": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_epap": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_esophageal_pressure": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_etco2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_etco2_w": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_flattening": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_flow_composite": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_heart_rate": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_heart_rate_varia": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_hr": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_ipap": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_lat1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_lat2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_leak": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_leg1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_leg2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_light": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_lleg1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_lleg1_lleg2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_lleg2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_loc": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_man_lights": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_mask_pressure": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_mv": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_nasal_pressure": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_oronasal_thermistor": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_ox_status": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pleth": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_possensor": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_possensor1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pressur": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pressure": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pressure_flow": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pressure_flow_1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pressure_flow_2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pressure_flow_2_2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_ptt": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pulse": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pulse_rate": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_pulse_rate_2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_pulse_transit_time": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_raw_thermal": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_raw_thermal_2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_rectal_temp": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_ref_a1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_ref_a2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_ref_m1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_ref_m2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_resp_airflow": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_resp_flow": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_resp_rate": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_respiratory_rate": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_rleg1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_rleg1_rleg2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_rleg2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_roc": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_snore": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_snore_mic": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_snoring": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_snoring_mic": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_spo2": {
+      "include": true,
+      "normalize": "fixed_range",
+      "range": [
+        0.0,
+        100.0
+      ]
+    },
+    "psg_sum": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_sum_0": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_sum_1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_termistore": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_thermal_flow": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_thermal_flow_0": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_thermal_flow_1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_thor": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_thor1": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_thor_2": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_thoracic_effort": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_tidal_vol": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "psg_txex": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_txln": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "psg_x7_x8": {
+      "include": true,
+      "normalize": "robust_center_scale"
+    },
+    "pupil": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_area": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_center": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_derivative": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_diameter_raw": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_diameter_smooth": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_dilation": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_height": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_location": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_maj_r": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_min_r": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_radius": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_size": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "pupil_width": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "reward_zone_indicator": {
+      "include": false,
+      "normalize": "none"
+    },
+    "running_speed": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "running_wheel_position": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "sleep_scoring_features": {
+      "include": false,
+      "normalize": "none"
+    },
+    "target_bodypart_likelihood": {
+      "include": true,
+      "normalize": "fixed_range",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "target_bodypart_x": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "target_bodypart_y": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "target_pos": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "tongue_likelihood": {
+      "include": true,
+      "normalize": "fixed_range",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    "tongue_x": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "tongue_y": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "velocity_events": {
+      "include": false,
+      "normalize": "center_scale"
+    },
+    "wheel_acceleration": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "wheel_position": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "wheel_velocity": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "whisker_motion_body": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "whisker_motion_left": {
+      "include": true,
+      "normalize": "center_scale"
+    },
+    "whisker_motion_right": {
+      "include": true,
+      "normalize": "center_scale"
+    }
+  }
+}

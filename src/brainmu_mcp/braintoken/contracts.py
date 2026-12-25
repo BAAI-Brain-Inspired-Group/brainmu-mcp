@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-import brainmu_tokenizer_v2 as bt
-from brainmu_tokenizer_v2 import preprocess as pp
-from brainmu_tokenizer_v2._vendor import _behavior_shim
-from brainmu_tokenizer_v2._vendor.data.registry import registry as _load_registry
+from .. import _braintoken as bt
+from .._braintoken.preprocess import EXCLUDED_BEHAVIOR_VARIABLES
+from .._braintoken.registry import declared_units, registry, variable
 
 ENTRY_NOTES: dict[str, list[str]] = {
     "human/eeg": [
@@ -172,16 +171,10 @@ CANONICAL_NPZ_SCHEMAS: dict[str, dict[str, Any]] = {
 
 
 def describe_entry(entry_key: str) -> dict[str, Any]:
-    reg = _load_registry()
+    reg = registry()
     if entry_key not in reg:
         raise KeyError(f"Unknown brainµ entry {entry_key!r}. Valid entries: {sorted(reg.keys())}")
     e = reg[entry_key]
-    route = "behavior" if entry_key.startswith("behavior/") else entry_key.split("/")[0]
-    full_tokens = (
-        int(pp.full_window_tokens(e))
-        if e.layout == "grid_2d" and entry_key != "behavior/continuous"
-        else int(e.max_tokens)
-    )
     if entry_key == "behavior/continuous":
         schema_family = "behavior_1d"
     elif e.layout == "volume_4d":
@@ -193,13 +186,13 @@ def describe_entry(entry_key: str) -> dict[str, Any]:
 
     return {
         "entry": entry_key,
-        "route": route,
+        "route": e.species,
         "layout": e.layout,
-        "representation": e.representation,
+        "representation": e.representation or "none",
         "in_slots": int(e.in_channels),
         "canvas_shape": list(e.canvas),
         "patch_shape": list(e.patch),
-        "full_window_max_tokens": full_tokens,
+        "full_window_max_tokens": e.max_tokens,
         "codebook_spec": {
             "n_codebooks": bt.N_CODEBOOKS,
             "codebook_size": bt.CODEBOOK_SIZE,
@@ -219,7 +212,7 @@ def describe_entry(entry_key: str) -> dict[str, Any]:
 
 
 def get_contracts_payload(entry: str | None = None, include_behavior_vocab: bool = False) -> dict[str, Any]:
-    reg = _load_registry()
+    reg = registry()
     if entry is not None:
         payload: dict[str, Any] = {"entry_contract": describe_entry(entry)}
     else:
@@ -256,15 +249,13 @@ def get_contracts_payload(entry: str | None = None, include_behavior_vocab: bool
         }
 
     if include_behavior_vocab or entry == "behavior/continuous":
-        raw_table = _behavior_shim._table()
-        admitted = {
-            k: {"normalize": v.get("normalize"), **({"range": v["range"]} if "range" in v else {})}
-            for k, v in sorted(raw_table["variables"].items())
-            if v.get("include") and k not in pp.EXCLUDED_BEHAVIOR_VARIABLES
-        }
+        admitted = {}
+        for name in bt.behavior_variables():
+            policy = variable(name)
+            admitted[name] = {key: policy[key] for key in ("normalize", "range") if key in policy}
         payload["behavior_vocabulary"] = {
-            "declared_units": sorted(_behavior_shim.declared_units()),
-            "excluded_by_default": sorted(pp.EXCLUDED_BEHAVIOR_VARIABLES),
+            "declared_units": sorted(declared_units()),
+            "excluded_by_default": sorted(EXCLUDED_BEHAVIOR_VARIABLES),
             "admitted_count": len(admitted),
             "admitted_variables": admitted,
         }

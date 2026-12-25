@@ -5,20 +5,20 @@ from unittest.mock import Mock, call
 
 import huggingface_hub
 import pytest
-from brainmu_tokenizer_v2 import checkpoints
 
 from brainmu_mcp import config
-from brainmu_mcp.braintoken import runtime
+from brainmu_mcp.braintoken import checkpoints, runtime
 
 MODEL = b"tiny test weights"
 DIGEST = hashlib.sha256(MODEL).hexdigest()
 
 
 def public_config(route, monkeypatch):
-    data = {"tokenizer": route, "weights": {"sha256": DIGEST}}
-    canonical = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
-    monkeypatch.setitem(checkpoints._CONFIG_SHA256, route, hashlib.sha256(canonical).hexdigest())
-    return json.dumps(data).encode()
+    def reference(name):
+        return {"tokenizer": name, "weights": {"sha256": DIGEST}}
+
+    monkeypatch.setattr(checkpoints.loading, "checkpoint_config", reference)
+    return json.dumps(reference(route)).encode()
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def weights(tmp_path, monkeypatch):
     monkeypatch.setenv("BRAINMU_DEVICE", "cpu")
     monkeypatch.setenv("BRAINMU_WEIGHTS_DIR", str(tmp_path))
     monkeypatch.setenv("BRAINMU_MCP_CONFIG", str(tmp_path / "missing.toml"))
-    monkeypatch.setattr(runtime.bt, "load", lambda *a, **kw: pytest.fail("unexpected model allocation"))
+    monkeypatch.setattr(checkpoints, "load", lambda *a, **kw: pytest.fail("unexpected model allocation"))
 
     def download(repo, filename, *, revision, local_dir, token):
         files = {"config.json": public_config("mouse", monkeypatch), "model.safetensors": MODEL}

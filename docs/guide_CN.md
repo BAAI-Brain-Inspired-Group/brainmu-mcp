@@ -448,6 +448,6 @@ claude mcp add --scope user --transport http brainmu http://127.0.0.1:8765/mcp
 
 ## 复核安装与源码包
 
-安装项目时选用 `test` 依赖组。在项目根目录用 `python -m ruff check src tests scripts examples` 检查代码。运行 `python -m pytest tests vendor/inference/tests -q` 和 `python examples/verify_mcp.py`。这两项检查使用 CPU，无需权重。配好四条路线的权重后，可用 `.venv/bin/python tests/test_formal_4routes.py` 通过 MCP 检查推理。
+安装项目时选用 `test` 依赖组。在项目根目录用 `python -m ruff check src tests scripts examples` 检查代码。运行 `python -m pytest tests -q` 和 `python examples/verify_mcp.py`。这两项检查使用 CPU，无需权重。配好四条路线的权重后，可用 `.venv/bin/python tests/test_formal_4routes.py` 通过 MCP 检查推理。
 
 在 Git 工作区运行 `python scripts/package_release.py`，脚本会从 `HEAD` 选取公开文件，生成源码包并输出 SHA-256 校验值。

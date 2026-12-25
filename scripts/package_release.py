@@ -18,7 +18,6 @@ FILES = {
     "docs/images/mark-dark.svg", "docs/images/mark-light.svg",
     "examples/README.md", "examples/README_CN.md", "examples/_client.py", "examples/verify_mcp.py",
     "scripts/package_release.py", "scripts/run_stdio.sh", "scripts/setup_env.sh",
-    "vendor/inference/pyproject.toml", "vendor/inference/BUILD.json",
 }
 
 
@@ -29,9 +28,7 @@ def source_files(archive: tarfile.TarFile):
         raise SystemExit(f"Required files absent from HEAD: {sorted(missing)}")
     project = tomllib.loads(archive.extractfile("pyproject.toml").read().decode())
     files = FILES.copy()
-    for root in ("tests", "vendor/inference/tests"):
-        files.update(n for n in names if PurePosixPath(n).parent == PurePosixPath(root)
-                     and PurePosixPath(n).match("test_*.py"))
+    files.update(n for n in names if PurePosixPath(n).match("tests/test_*.py"))
     packages = project["tool"]["setuptools"]
     for package, root in packages["package-dir"].items():
         files.update(n for n in names if n.startswith(root + "/") and n.endswith(".py"))

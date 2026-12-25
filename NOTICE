@@ -1,21 +1,19 @@
 Brainμ MCP
 
-This distribution includes an adapted inference subset of BrainToken.
-The source distribution records the original revision in
-vendor/inference/BUILD.json. The bundled _vendor/VENDOR.json records
-the extraction and adaptation of the inference code.
+This distribution includes BrainToken 0.1.0 from
+https://github.com/BAAI-Brain-Inspired-Group/braintoken
+at revision 15ef1c0cf94aa8a93de961e83c1c5b062464b91ae78b8fb6d775b8357d7b6be0.
+
+The upstream src/braintoken package is bundled as brainmu_mcp._braintoken.
+Brainμ MCP changed the resource lookup in registry.py and selftest.py
+to read the configuration and reference data from this private package.
+The preprocessing tests are adapted from the upstream test suite.
 
 BrainToken
 Beijing Academy of Artificial Intelligence (BAAI)
 
 This distribution includes software developed for the BrainMU project.
 https://github.com/BAAI-Brain-Inspired-Group/braintoken
-
-The convolutional layers in brainmu_tokenizer_v2/_vendor/modeling/unitok/cnn.py
-include adapted ViTamin components distributed under Apache 2.0.
-Modifications and timm support by Jieneng Chen 2024.
-https://github.com/ViTamin/ViTamin
-https://github.com/huggingface/pytorch-image-models/blob/main/timm/models/vitamin.py
 
 BrainToken model weights are downloaded separately. The upstream example
 recordings and figures are not included. Third-party datasets remain
