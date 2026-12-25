@@ -23,6 +23,17 @@ def test_contracts_expose_the_official_geometry_and_vocabulary():
     assert vocab["admitted_variables"]["psg_spo2"]["range"] == [0, 100]
 
 
+def test_meg_component_indices_are_not_truncated(tmp_path):
+    path = tmp_path / "meg.npz"
+    inputs = dict(groups=["grad_planar"], fs=800, positions_grad_planar=["site", "site"],
+                  data_grad_planar=np.random.default_rng(0).normal(0, 1e-11, (2, 400)))
+    np.savez(path, **inputs, slots_grad_planar=[1, 2])
+    assert not validate_prepared_npz(path, "human/meg")["errors"]
+
+    np.savez(path, **inputs, slots_grad_planar=[1.75, 2])
+    assert "Component indices must be integers" in str(validate_prepared_npz(path, "human/meg")["errors"])
+
+
 def test_behavior_timestamps_take_precedence_and_spo2_defaults_to_percent(tmp_path):
     path = tmp_path / "oxygen.npz"
     key = "behavior/continuous"

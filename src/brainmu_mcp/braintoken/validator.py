@@ -197,7 +197,7 @@ def _groups(z, entry) -> list[pp.GroupSignal]:
             name=name, data=data, fs=fs, unit=unit,
             channel_names=_str_list(z.get("channel_names" + suffix)),
             positions=_str_list(z.get("positions" + suffix)),
-            slots=None if slots is None else np.asarray(slots, dtype=int).tolist(),
+            slots=None if slots is None else np.asarray(slots).tolist(),
             bin_size_s=_scalar_float(z.get("bin_size" + suffix if named else "bin_size_s"), default_bin),
         )
         for field in ("channel_names", "positions", "slots"):
