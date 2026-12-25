@@ -12,4 +12,4 @@ os.environ.setdefault("OMP_NUM_THREADS", os.environ.get("BRAINMU_CPU_THREADS", "
 os.environ.setdefault("MKL_NUM_THREADS", os.environ.get("BRAINMU_CPU_THREADS", "8"))
 os.environ.setdefault("UCX_ERROR_SIGNALS", "")
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"
